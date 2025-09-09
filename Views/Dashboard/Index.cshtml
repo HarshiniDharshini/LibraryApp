@@ -1,0 +1,186 @@
+﻿@model LibraryApp.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container mt-4">
+    <h2>📚 Library Dashboard</h2>
+
+    <!-- Show message -->
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-info">@TempData["Message"]</div>
+    }
+
+    <div class="row">
+        <!-- Add User -->
+        <div class="col-md-6">
+            <h4>Add User</h4>
+            <form asp-action="AddUser" method="post">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input asp-for="NewUser.Name" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input asp-for="NewUser.Email" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input asp-for="NewUser.Phone" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-primary mt-2">Add User</button>
+            </form>
+        </div>
+
+        <!-- Add Book -->
+        <div class="col-md-6">
+            <h4>Add Book</h4>
+            <form asp-action="AddBook" method="post">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input asp-for="NewBook.Title" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label>Author</label>
+                    <input asp-for="NewBook.Author" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label>ISBN</label>
+                    <input asp-for="NewBook.ISBN" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label>Copies Available</label>
+                    <input asp-for="NewBook.CopiesAvailable" type="number" class="form-control" value="1" />
+                </div>
+                <button type="submit" class="btn btn-success mt-2">Add Book</button>
+            </form>
+        </div>
+    </div>
+
+    <hr />
+
+    <!-- Users List -->
+    <h4>👤 Users</h4>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>User Id</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model.Users)
+            {
+                <tr>
+                    <td>@user.UserId</td>
+                    <td>@user.Name</td>
+                    <td>@user.Email</td>
+                    <td>@user.Phone</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <!-- Books List -->
+    <h4>📖 Books</h4>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Book Id</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>ISBN</th>
+                <th>Copies Available</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var book in Model.Books)
+            {
+                <tr>
+                    <td>@book.BookId</td>
+                    <td>@book.Title</td>
+                    <td>@book.Author</td>
+                    <td>@book.ISBN</td>
+                    <td>@book.CopiesAvailable</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <hr />
+
+    <!-- Issue Book -->
+    <h4>📦 Issue Book</h4>
+    <form asp-action="IssueBook" method="post">
+        <div class="form-group">
+            <label>User</label>
+            <select name="userId" class="form-control" required>
+                <option value="">-- Select User --</option>
+                @foreach (var user in Model.Users)
+                {
+                    <option value="@user.UserId">@user.Name</option>
+                }
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Book</label>
+            <select name="bookId" class="form-control" required>
+                <option value="">-- Select Book --</option>
+                @foreach (var book in Model.Books.Where(b => b.CopiesAvailable > 0))
+                {
+                    <option value="@book.BookId">@book.Title (@book.CopiesAvailable available)</option>
+                }
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Due Date</label>
+            <input type="date" name="dueDate" class="form-control" required />
+        </div>
+        <button type="submit" class="btn btn-warning mt-2">Issue Book</button>
+    </form>
+
+    <hr />
+
+    <!-- Return Book -->
+    <h4>🔄 Return Book</h4>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Transaction Id</th>
+                <th>User</th>
+                <th>Book</th>
+                <th>Issue Date</th>
+                <th>Due Date</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Transactions != null && Model.Transactions.Any())
+            {
+                foreach (var tx in Model.Transactions.Where(t => t.ReturnDate == null))
+                {
+                    <tr>
+                        <td>@tx.TransactionId</td>
+                        <td>@tx.UserName</td>
+                        <td>@tx.BookTitle</td>
+                        <td>@tx.IssueDate.ToShortDateString()</td>
+                        <td>@tx.DueDate?.ToShortDateString()</td>
+                        <td>
+                            <form asp-action="ReturnBook" method="post" style="display:inline;">
+                                <input type="hidden" name="transactionId" value="@tx.TransactionId" />
+                                <button type="submit" class="btn btn-danger btn-sm">Return</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr><td colspan="6" class="text-center">No active issued books</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

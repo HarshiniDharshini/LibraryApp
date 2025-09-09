@@ -1,0 +1,20 @@
+﻿@{
+    ViewData["Title"] = "Admin Login";
+}
+
+<h2>Admin Login</h2>
+
+@if (ViewBag.Error != null)
+{
+    <div style="color:red">@ViewBag.Error</div>
+}
+
+<form method="post" asp-controller="Admin" asp-action="Login">
+    <div>
+        <table>
+            <tr> <td> <label>Username</label></td> <td><input type="text" name="username" /></td></tr>
+            <tr> <td><label>Password</label></td> <td><input type="password" name="password" /></td></tr>
+        </table> 
+    </div>
+    <button style="background-color: blue; color:white;" type="submit">Login</button>
+</form>
